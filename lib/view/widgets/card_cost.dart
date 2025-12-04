@@ -1,6 +1,5 @@
 part of 'widgets.dart';
 
-// Widget untuk menampilkan informasi biaya pengiriman dalam bentuk card
 class CardCost extends StatefulWidget {
   final Costs cost;
   const CardCost(this.cost, {super.key});
@@ -21,10 +20,18 @@ class _CardCostState extends State<CardCost> {
     return formatter.format(value);
   }
 
-  // Memformat satuan "day" menjadi "hari" pada estimasi pengiriman
   String formatEtd(String? etd) {
     if (etd == null || etd.isEmpty) return '-';
     return etd.replaceAll('day', 'hari').replaceAll('days', 'hari');
+  }
+
+  // [BARU] Fungsi untuk memunculkan Bottom Sheet
+  void _showDetailModal() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent, // Transparan agar rounded corner terlihat
+      builder: (context) => BottomSheetsCost(widget.cost),
+    );
   }
 
   @override
@@ -42,27 +49,36 @@ class _CardCostState extends State<CardCost> {
       ),
       color: Colors.white,
       child: ListTile(
+        // [BARU] Tambahkan properti onTap di sini
+        onTap: _showDetailModal, 
+        
         title: Text(
+          "${cost.name}: ${cost.service}",
           style: TextStyle(
             color: Colors.blue[800],
             fontWeight: FontWeight.w700,
           ),
-          "${cost.name}: ${cost.service}",
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
+              "Biaya: ${rupiahMoneyFormatter(cost.cost)}",
               style: const TextStyle(
                 color: Colors.black,
                 fontWeight: FontWeight.w500,
               ),
-              "Biaya: ${rupiahMoneyFormatter(cost.cost)}",
             ),
             const SizedBox(height: 4),
             Text(
-              style: TextStyle(color: Colors.green[800]),
               "Estimasi sampai: ${formatEtd(cost.etd)}",
+              style: TextStyle(color: Colors.green[800]),
+            ),
+            // [OPSIONAL] Petunjuk visual bahwa kartu bisa diklik
+            const SizedBox(height: 4),
+            Text(
+              "Ketuk untuk detail",
+              style: TextStyle(color: Colors.grey[400], fontSize: 10, fontStyle: FontStyle.italic),
             ),
           ],
         ),

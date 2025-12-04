@@ -9,6 +9,10 @@ class HomeViewModel with ChangeNotifier {
   // Repository untuk akses API
   final _homeRepo = HomeRepository();
 
+  // -------------------------
+  // BAGIAN DOMESTIC (LAMA)
+  // -------------------------
+
   // State daftar provinsi
   ApiResponse<List<Province>> provinceList = ApiResponse.notStarted();
   setProvinceList(ApiResponse<List<Province>> response) {
@@ -128,6 +132,69 @@ class HomeViewModel with ChangeNotifier {
         })
         .onError((error, _) {
           setCostList(ApiResponse.error(error.toString()));
+          setLoading(false);
+        });
+  }
+
+  // ------------------------------------
+  // BAGIAN INTERNATIONAL (IMPLEMENTASI TASK B)
+  // ------------------------------------
+
+  // 1. State & Setter untuk Daftar Negara Tujuan
+  ApiResponse<List<Destination>> internationalDestinationList = ApiResponse.notStarted();
+  
+  void setInternationalDestinationList(ApiResponse<List<Destination>> response) {
+    internationalDestinationList = response;
+    notifyListeners();
+  }
+
+  // 2. State & Setter untuk Hasil Ongkir International
+  ApiResponse<List<Costs>> internationalCostList = ApiResponse.notStarted();
+
+  void setInternationalCostList(ApiResponse<List<Costs>> response) {
+    internationalCostList = response;
+    notifyListeners();
+  }
+
+  // 3. Fungsi Mengambil Daftar Negara (Direct Search Data)
+  Future<void> getInternationalDestinationList() async {
+    // Jika data sudah ada (completed), tidak perlu fetch ulang agar hemat API call
+    if (internationalDestinationList.status == Status.completed) return;
+
+    setInternationalDestinationList(ApiResponse.loading());
+    _homeRepo
+        .fetchInternationalDestination()
+        .then((value) {
+          setInternationalDestinationList(ApiResponse.completed(value));
+        })
+        .onError((error, stackTrace) {
+          setInternationalDestinationList(ApiResponse.error(error.toString()));
+        });
+  }
+
+  // 4. Fungsi Cek Ongkir International
+  Future<void> checkInternationalCost(
+    String originCityId,
+    String destinationCountryId,
+    int weight,
+    String courier,
+  ) async {
+    setLoading(true); // Menggunakan loading state global untuk overlay loading screen
+    setInternationalCostList(ApiResponse.loading());
+    
+    _homeRepo
+        .checkInternationalCost(
+          originCityId, 
+          destinationCountryId, 
+          weight, 
+          courier
+        )
+        .then((value) {
+          setInternationalCostList(ApiResponse.completed(value));
+          setLoading(false);
+        })
+        .onError((error, stackTrace) {
+          setInternationalCostList(ApiResponse.error(error.toString()));
           setLoading(false);
         });
   }
